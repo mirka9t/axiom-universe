@@ -19,6 +19,26 @@ New files: `css/universe.css`, `js/u-meta.js` (systems and planets), `js/u-c-*.j
 ## Axilotti with Claude (optional)
 Inside a Claude artifact Axilotti answers with Claude automatically. On Vercel, add the environment variable `ANTHROPIC_API_KEY` (Settings → Environment Variables) and redeploy — `api/ask.js` then answers questions, writes quizzes and checks summaries. Optional: `ANTHROPIC_MODEL`. On a custom domain, add `<script>window.AXIOM_API=true</script>` before the other scripts in index.html. Without a key everything still works with the offline brain.
 
+## AXIOM Nexus layer
+A frontend-only layer loaded after `platform-focus.js` and before `start.js`. It changes no existing file's behaviour except by wrapping functions, so it can be removed by deleting its script tags.
+
+**Lessons that read like a textbook.** Every lesson in the 12 non-math subjects, and the 139 shortest math lessons, continue as a full chapter: more explanation in several headed sections, worked examples, tables, a real-life connection, the misconception to avoid, a summary, "think it through" questions and three or more checks with feedback. 99 interactive illustrations ("See it in action") sit inside the lessons where they belong. Every lesson also gets a **Key terms** page built from its own bold words. Short neighbouring sections now share a page in the player. Long sections are in English; in Russian and Uzbek a note says so.
+
+**The Textbook.** `#/textbooks` is a library of 3D book covers; `#/textbook/<subject>` reads every subject as a book: chapters, sections, search, key terms, self-checks, progress.
+
+**Also:** a procedural cosmic background with real planets (`nx-cosmos`), music for space, focus and boss fights (`nx-music`), cinematic boss fights with stars and a Supernova combo (`nx-boss`), 16 Axilotti skins and a wardrobe (`nx-skins`), 32 achievements, a Trophy Hall, a daily gift calendar and a daily-minutes goal (`nx-engage`), an offline search-and-answer brain for all subjects in EN/RU/UZ (`nx-mind`), optional on-device AI with WebLLM (`nx-neural`, `nx-llm-worker`), and a real Python playground with Pyodide plus Run buttons on Python code (`nx-python`).
+
+Files:
+- css/nexus.css — all Nexus styles
+- js/nx-core.js — events, settings, icons instead of emoji, onboarding, branding
+- js/nx-vis-core.js + nx-vis-sci / bio / mind / tech.js — 50 interactive illustrations
+- js/nx-lessons.js — the lesson engine: `nxDeep(key, entry)`, `nxVis(key, [ids])`, block helpers (`nxEg`, `nxKey`, `nxTab`, `nxCode`…), Key terms page, fuller pages, formula-box fix
+- js/nx-deep-*.js — the lesson content (sci, philo, psych, eng, ielts, research, media, python, ai, safety, math1–15); js/nx-deep-vis.js — where each illustration appears
+- js/nx-textbook.js — library and reader; js/nx-python.js — Python playground; js/nx-ux.js — small layout fixes
+- js/nx-apply.js — weaves everything into the lessons; it must load after every nx-deep file
+
+To add material to a lesson, add an `nxDeep("unit-id/lesson-id", { sec:[[heading,[blocks…]]], sum:[…], qs:[[question,[4 choices],answer index,explanation]] })` call in an nx-deep file. The "@vis" block marks where its illustrations go. WebLLM and Pyodide are downloaded from cdn.jsdelivr.net only when someone turns them on, and the browser caches them.
+
 ## Structure
 - index.html — the page
 - css/app.css — styles
@@ -45,7 +65,7 @@ Inside a Claude artifact Axilotti answers with Claude automatically. On Vercel, 
 - js/start.js — draws the page once all scripts have loaded (keep it last)
 
 When you add or rename a file in js/, also add it to index.html and to FILES in sw.js,
-and raise the CACHE number in sw.js so phones pick up the new version.
+and raise the CACHE number in sw.js so phones pick up the new version. (Current: axiom-universe-v17.)
 
 ## Publish with VS Code + GitHub + Vercel
 Copy everything inside the `axiom` folder (including `vercel.json`, `404.html`, `.gitignore` and the PNG icons) into your repository folder, replacing the old files.
