@@ -10,7 +10,7 @@ function viewBank(a,tab){
   tab=tab||"build";if(!Object.keys(BANK.units).length)UNITS.forEach(function(u){BANK.units[u.id]=1});
   var hand=handPool(UNITS.map(function(u){return u.id})).length;
   a.innerHTML='<div class="crumb"><a href="#/">Home</a> › Question bank</div>'+
-   '<div class="sec-h"><h2>🎲 Question bank</h2><span class="k">'+GEN.count()+' question generators (unlimited) + '+hand+' hand-written questions</span></div>'+
+   '<div class="sec-h"><h2>🎲 Question bank</h2><span class="k">'+T3(GEN.count()+' question generators (unlimited) + '+hand+' hand-written questions','Генераторы задач: '+GEN.count()+' (без ограничений) + написанные вручную: '+hand,GEN.count()+' ta savol generatori (cheksiz) + '+hand+' ta qoʻlda yozilgan savol')+'</span></div>'+
    '<div class="tabs"><button class="'+(tab==="build"?"on":"")+'" onclick="go(\'/bank\')">🛠️ Build a set</button><button class="'+(tab==="browse"?"on":"")+'" onclick="go(\'/bank/browse\')">📚 Browse all</button></div><div id="bankbody"></div>';
   var b=el("bankbody");
   if(tab==="browse")return bankBrowse(b);
@@ -67,7 +67,7 @@ function viewMock(a){
   if(MOCK&&!MOCK.done){if(!MOCK.end)return mockBreak(false);if(MOCK.end<=Date.now())return mockFinishModule(true);mockTimer();return mockDraw()}
   var hist=S.mockHist.slice(-8).reverse();
   a.innerHTML='<div class="crumb"><a href="#/">Home</a> › Mock test</div><div class="sec-h"><h2>⏱️ Mock SAT Math</h2><span class="k">timed · adaptive · scored</span></div>'+
-   '<div class="grid g2"><div class="card pad"><h3 class="h3">How it works</h3><p>Just like the real digital SAT: <b>two modules</b>. How well you do in Module 1 decides whether Module 2 is <b>harder</b> (needed for 700+) or easier. Questions follow the real mix: about 35% Algebra, 35% Advanced Math, 15% Data, 15% Geometry & Trig — easiest first in each module.</p>'+
+   '<div class="grid g2"><div class="card pad"><h3 class="h3">How it works</h3><p>'+T3('Just like the real digital SAT: <b>two modules</b>. How well you do in Module 1 decides whether Module 2 is <b>harder</b> (needed for 700+) or easier. Questions follow the real mix: about 35% Algebra, 35% Advanced Math, 15% Data, 15% Geometry & Trig — easiest first in each module.','Как на настоящем цифровом SAT: <b>два модуля</b>. От того, как ты справишься с модулем 1, зависит, будет ли модуль 2 <b>сложнее</b> (он нужен для 700+) или легче. Задачи идут в настоящей пропорции: около 35% алгебра, 35% продвинутая математика, 15% данные, 15% геометрия и тригонометрия — в каждом модуле сначала самые лёгкие.','Haqiqiy raqamli SAT kabi: <b>ikki modul</b>. 1-modulni qanday bajarishing 2-modul <b>qiyinroq</b> (700+ uchun kerak) yoki osonroq boʻlishini belgilaydi. Savollar haqiqiy nisbatda: taxminan 35% algebra, 35% murakkab matematika, 15% maʼlumotlar, 15% geometriya va trigonometriya — har bir modulda avval eng osonlari.')+'</p>'+
    '<ul class="clean"><li>No explanations until the end — like test day.</li><li>You can flag questions, skip and come back.</li><li>When time runs out, the module ends automatically.</li><li>Every question is freshly generated, so no two mocks are the same.</li></ul>'+
    '<div class="grid g3" style="margin-top:14px">'+
    '<button class="mockopt" onclick="mockStart(22,35,2)"><b>Full test</b><span>2 × 22 questions<br>35 min each</span></button>'+

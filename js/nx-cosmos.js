@@ -94,7 +94,7 @@ var NXC=(function(){
   function geo(){var mob=W<760,f=mode==="focus";return {px:W*(mob?.86:f?.96:.9),py:H*(mob?1.02:f?1.04:.96),R:Math.min(W,H)*(mob?.5:f?.36:.44)*(mob?1:1),alpha:f?.5:1,starA:f?.65:1,sun:[W*(mob?.16:.1),H*(mob?.07:.1)]}}
 
   /* ---------------- frame ---------------- */
-  function frame(now){raf=requestAnimationFrame(frame);if(!running||document.hidden)return;var dt=Math.min(.05,(now-(last||now))/1000);var still=NX.rm(),slow=mode==="focus"||S.qworld==="calm";
+  function frame(now){raf=requestAnimationFrame(frame);if(!running||document.hidden)return;var dt=Math.min(.05,(now-(last||now))/1000),wdt=Math.min(.3,(now-(last||now))/1000);var still=NX.rm(),slow=mode==="focus"||S.qworld==="calm";
     if(dt<(slow?1/32:1/50)&&!warp&&last)return;last=now;if(!still)T+=dt;
     ptr.x+=(ptr.tx-ptr.x)*Math.min(1,dt*3);ptr.y+=(ptr.ty-ptr.y)*Math.min(1,dt*3);scr+=(scrT-scr)*Math.min(1,dt*6);
     var G=geo();g.setTransform(DPR,0,0,DPR,0,0);
@@ -104,7 +104,7 @@ var NXC=(function(){
     var M=L.planet?L.planet.M:meta(realm||"math");var sr=Math.min(W,H)*(dark?.5:.42);g.globalCompositeOperation=dark?"lighter":"source-over";g.globalAlpha=(dark?.55:.35)*G.starA;g.drawImage(glow(M.star),G.sun[0]-sr/2-ptr.x*4,G.sun[1]-sr/2-ptr.y*3,sr,sr);g.globalAlpha=(dark?.9:.5)*G.starA;var sr2=sr*.16;g.drawImage(glow("#ffffff"),G.sun[0]-sr2/2-ptr.x*4,G.sun[1]-sr2/2-ptr.y*3,sr2,sr2);g.globalCompositeOperation="source-over";
     /* stars (parallax: pointer + scroll), with hyperspace streaks on a planet change */
     if(L.stars)L.stars.forEach(function(s,k){var f=(k+1)*(k+1)*3,ox=-60-ptr.x*f,oy=-80-ptr.y*f-scr*(.02+k*.05);oy=((oy%160)-160)%160;g.globalAlpha=G.starA*(k===2&&!still?.75+.25*Math.sin(T*1.3):1);g.drawImage(s,ox,oy,s.width/DPR,s.height/DPR)});
-    if(warp>0){warp=Math.max(0,warp-dt*1.4);var cx=W*.5,cy=H*.45,n=90,wr=rng(7);g.globalAlpha=Math.min(1,warp*1.4)*.8;g.strokeStyle=dark?"rgba(210,225,255,.85)":"rgba(80,100,200,.5)";g.lineWidth=1.3;g.beginPath();
+    if(warp>0){warp=Math.max(0,warp-wdt*1.6);var cx=W*.5,cy=H*.45,n=90,wr=rng(7);g.globalAlpha=Math.min(1,warp*1.4)*.6;g.strokeStyle=dark?"rgba(210,225,255,.85)":"rgba(80,100,200,.5)";g.lineWidth=1.3;g.beginPath();
       for(var i=0;i<n;i++){var a=wr()*6.283,d0=(wr()*.9+.1)*Math.max(W,H)*.6,len=(1-warp)*180+40;var x0=cx+Math.cos(a)*d0*(1-warp*.5),y0=cy+Math.sin(a)*d0*(1-warp*.5);g.moveTo(x0,y0);g.lineTo(x0+Math.cos(a)*len*warp,y0+Math.sin(a)*len*warp)}g.stroke();g.globalAlpha=1}
     /* comet */
     if(!still&&!shoot&&Math.random()<(mode==="focus"?.0008:.0022))shoot={x:Math.random()*.5+.45,y:Math.random()*.35,l:0,a:Math.random()*.4+.3};

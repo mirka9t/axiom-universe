@@ -166,7 +166,7 @@ function accSaveUsers(u){try{localStorage.setItem("z800_users",JSON.stringify(u)
 function accSession(name,remember){try{localStorage.removeItem("z800_session");sessionStorage.removeItem("z800_session");(remember?localStorage:sessionStorage).setItem("z800_session",name)}catch(e){}}
 function accLogout(){try{localStorage.removeItem("z800_session");sessionStorage.removeItem("z800_session")}catch(e){}location.reload()}
 function accSalt(){var a=new Uint8Array(12);try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<12;i++)a[i]=Math.random()*256|0}return Array.prototype.map.call(a,function(x){return ("0"+x.toString(16)).slice(-2)}).join("")}
-var AXIOM_POLICY_VERSION="2026-10-19";
+var AXIOM_POLICY_VERSION="2026-10-20";
 (function(){var u=window.Z800_USER;if(u&&u!=="__guest"){var us=accUsers();if(us[u])AUTH.user={id:u,email:"@"+u,user_metadata:{name:us[u].name},created:us[u].created}}
   if(S.profile&&S.profile.fresh){delete S.profile.fresh;saveS();setTimeout(function(){if(!el("gate"))onboard(true)},700)}})();
 function renderAcct(){var b=el("acct");if(!b)return;var u=AUTH.user;
@@ -181,7 +181,7 @@ function accGate(mode){mode=mode||"in";var g=el("gate");if(!g){g=document.create
    '<div class="seg auth-seg"><button class="'+(!up?"on":"")+'" id="gIn">Sign in</button><button class="'+(up?"on":"")+'" id="gUp">Create account</button></div>'+
    (up?'<label class="fl">Your name<input id="gName" autocomplete="name" placeholder="e.g. Muhammadjon"></label>':'')+
    '<label class="fl">Username<input id="gUser" autocomplete="username" placeholder="letters and numbers" autocapitalize="off"></label>'+
-   '<label class="fl">Password<input id="gPass" type="password" autocomplete="'+(up?"new-password":"current-password")+'" placeholder="'+(up?"at least 12 characters":"your password")+'"></label>'+
+   '<label class="fl">Password<input id="gPass" type="password" autocomplete="'+(up?"new-password":"current-password")+'" placeholder="'+(up?"at least 8 characters":"your password")+'"></label>'+
    (up?'<label class="fl">Repeat password<input id="gPass2" type="password" autocomplete="new-password"></label>':'')+
    (up&&legacy?'<label class="gchk"><input type="checkbox" id="gImport" checked> Bring my existing progress into this account (level '+legacy.lvl+', '+legacy.xp+' XP)</label>':'')+
    (up?'<label class="gchk policy-check"><input type="checkbox" id="gPolicy"> <span>I agree to the <a href="legal/terms.html" target="_blank" rel="noopener">Terms of Use</a> and acknowledge the <a href="legal/privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</span></label>':'')+
@@ -196,7 +196,7 @@ function accGate(mode){mode=mode||"in";var g=el("gate");if(!g){g=document.create
   var gg=el("gGuest");if(gg)gg.onclick=function(){accSession("__guest",true);window.Z800_USER="__guest";g.remove();renderAcct();router()};
   async function go(){var un=(el("gUser").value||"").trim().toLowerCase(),pw=el("gPass").value||"";
     if(!/^[a-z0-9_.-]{3,20}$/.test(un)){msg("Username: 3–20 letters, numbers, dots or underscores.");return}
-    if(up&&pw.length<12){msg("For a new account, use a password with at least 12 characters.");return}
+    if(up&&pw.length<8){msg("For a new account, use a password with at least 8 characters.");return}
     if(!up&&pw.length<4){msg("Password must be at least 4 characters.");return}
     var users=accUsers(),rem=el("gRem").checked;
     if(up){if(!el("gPolicy").checked){msg("Please agree to the Terms of Use and acknowledge the Privacy Notice to create an account.");return}if(users[un]){msg("That username is taken on this device.");return}if(pw!==el("gPass2").value){msg("The two passwords don't match.");return}
@@ -219,7 +219,7 @@ function authOpen(){var u=AUTH.user;if(!u)return accGate(Object.keys(accUsers())
   el("aOut").onclick=accLogout;el("aSw").onclick=accLogout;
   el("aPw").onclick=function(){m.remove();var m2=modal('<h2>Change password</h2><label class="fl">Current password<input id="pOld" type="password"></label><label class="fl">New password<input id="pNew" type="password"></label><div id="pMsg" class="auth-msg"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-close>Cancel</button><button class="btn pri" id="pGo">Save</button></div>',"auth");
     el("pGo").onclick=async function(){var us=accUsers(),r=us[u.id],ok=false;try{ok=await accPasswordValid(r,el("pOld").value)}catch(e){el("pMsg").textContent=e.message;el("pMsg").className="auth-msg no";return}if(!ok){el("pMsg").textContent="Current password is wrong.";el("pMsg").className="auth-msg no";return}
-      if((el("pNew").value||"").length<12){el("pMsg").textContent="Use at least 12 characters.";el("pMsg").className="auth-msg no";return}
+      if((el("pNew").value||"").length<8){el("pMsg").textContent="Use at least 8 characters.";el("pMsg").className="auth-msg no";return}
       try{r.salt=accSalt();r.hash=await accHash(r.salt,el("pNew").value);r.passwordScheme="pbkdf2-sha256";if(!accSaveUsers(us)){el("pMsg").textContent="Could not save the new password. Check browser storage and try again.";el("pMsg").className="auth-msg no";return}m2.remove();toast("Password changed")}catch(e){el("pMsg").textContent=e.message||"Could not update the password securely.";el("pMsg").className="auth-msg no"}};trUI(m2)};
   el("aDel").onclick=function(){if(!confirm("Delete the account @"+u.id+" and ALL its progress on this device? This cannot be undone."))return;var us=accUsers();delete us[u.id];if(!accSaveUsers(us)){toast("Could not save the deletion. Check browser storage and try again.");return}try{localStorage.removeItem("z800_u_"+u.id)}catch(e){}accLogout()};
   trUI(m);}

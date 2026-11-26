@@ -31,7 +31,7 @@ function viewForever(a){
    '<div class="card pad"><h3 class="h3">Memory by unit</h3>'+UNITS.filter(function(u){return GEN.skills(u.id).length&&u.id!=="words"}).map(function(u){var sk=all.filter(function(s){return s.uid===u.id}),sum=0;sk.forEach(function(s){sum+=(S.sk[s.key]||{b:0}).b});var p=Math.round(100*sum/(7*sk.length));
      return '<div class="dbar"><span>'+u.em+' '+esc(u.title)+'</span><div class="bar-t"><i data-w="'+p+'"></i></div><b>'+p+'%</b></div>'}).join("")+'</div></div>'+
    '<div class="sec-h"><h2>All skills</h2></div><div class="card pad sklist">'+all.filter(function(s){return s.uid!=="words"}).map(function(s){var m=S.sk[s.key],u=findUnit(s.uid);
-     return '<div class="skrow" onclick="unitGenRun(\''+s.uid+'\',0,'+s.i+')"><span>'+u.em+'</span><b>'+esc(s.name)+'</b>'+memDots(m?m.b:0)+'<small>'+(m?(m.due<=dayStr()?"due now":"next "+m.due):"not started")+'</small></div>'}).join("")+'</div>';
+     return '<div class="skrow" onclick="unitGenRun(\''+s.uid+'\',0,'+s.i+')"><span>'+u.em+'</span><b>'+esc(s.name)+'</b>'+memDots(m?m.b:0)+'<small>'+(m?(m.due<=dayStr()?T3("due now","пора повторить","takrorlash vaqti"):T3("next ","следующее ","keyingisi ")+m.due):T3("not started","не начато","boshlanmagan"))+'</small></div>'}).join("")+'</div>';
   paintBars();
 }
 function foreverStart(){

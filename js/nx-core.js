@@ -134,7 +134,7 @@ function nxGate(){var g=el("gate");if(!g)return;var gm=g.querySelector(".gate-br
 /* ---------------- a welcome that knows the whole universe ---------------- */
 var NXGOALS=[["sat","target",tri("SAT preparation","Подготовка к SAT","SAT tayyorgarligi"),["math","english"]],
   ["ielts","mic",tri("IELTS","IELTS","IELTS"),["ielts"]],
-  ["science","atom",tri("School science","Школьные науки","Maktab fanlari"),["physics","chemistry","biology"]],
+  ["science","atom",tri("School science","Школьные науки","Maktab fanlari"),["physics","chemistry","biology","biochem"]],
   ["mind","lotus",tri("Mind & big ideas","Разум и большие идеи","Ong va katta gʻoyalar"),["psych","philo"]],
   ["tech","code",tri("Coding & AI","Код и ИИ","Dasturlash va SI"),["python","ai","safety"]],
   ["research","telescope",tri("Research & media","Исследования и медиа","Tadqiqot va media"),["research","media"]],

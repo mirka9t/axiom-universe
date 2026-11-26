@@ -46,7 +46,9 @@ function nxOl(a){return '<ol class="nxd-ol">'+a.map(function(x){return '<li>'+x+
 function nxTab(hd,rows,cap){return '<div class="nxd-tabfig">'+(cap?'<div class="nxd-cap">'+cap+'</div>':'')+'<table class="nxd-tab"><thead><tr>'+hd.map(function(x){return '<th>'+x+'</th>'}).join("")+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div>'}
 function nxQuote(t,who){return '<blockquote class="nxd-quote">'+t+(who?'<cite>'+who+'</cite>':'')+'</blockquote>'}
 function nxCode(src){return '<pre class="code q-noTr nxfig">'+String(src).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</pre>'}
-function nxQ(q,ch,a,s){return QCH("en",esc(q),ch.map(function(c){return esc(c)}),a,s)}
+/* questions may use a few inline tags (code, bold, sub/superscripts); everything else stays escaped */
+function nxQs(x){return esc(x).replace(/&lt;(\/?)(code|b|i|em|strong|sub|sup)&gt;/g,"<$1$2>")}
+function nxQ(q,ch,a,s){return QCH("en",nxQs(q),ch.map(function(c){return nxQs(c)}),a,s)}
 function nxDeepHTML(D,V,lg,lid){var h="<!--nxd-->",note=lg!=="en"?'<p class="nxd nxd-lang">'+ic("globe")+' '+(lg==="ru"?"Этот раздел пока на английском — переводы скоро будут.":"Bu boʻlim hozircha ingliz tilida — tarjimalar tez orada.")+'</p>':"",H=function(en,ru,uz){return lg==="ru"?ru:lg==="uz"?uz:en},
     vdone=false,first=true,
     vis=function(){if(vdone||!V||!V.length)return "";vdone=true;return V.map(function(id,i){var m=/^([a-z0-9]+)(?:#(\d+))?$/.exec(id)||[0,id];return '<h3>'+H("See it in action","Посмотри в действии","Amalda koʻr")+(V.length>1?" · "+(i+1):"")+'</h3><div class="nxv nxv-fig" data-v="'+m[1]+'"'+(m[2]?' data-p="'+m[2]+'"':'')+'></div>'}).join("")},

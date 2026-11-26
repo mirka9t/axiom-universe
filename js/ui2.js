@@ -25,7 +25,7 @@ viewHome=function(a){
    '<div class="t-head"><div class="t-date">'+esc(date)+'</div><h1>'+greet+'.</h1><p class="t-quote">“'+esc(quoteOfDay())+'”</p></div>'+
    '<div class="t-stats">'+
     '<div class="stc"><div class="stc-ring">'+ringSVG(tq/goal,72,8,"g")+'<b>'+tq+'</b></div><div><b>'+tq+' / '+goal+'</b><small>questions today</small></div></div>'+
-    '<div class="stc"><span class="stc-ic fl">'+ic("flame")+'</span><div><b>'+S.streak.c+' day'+(S.streak.c===1?"":"s")+'</b><small>study streak</small></div></div>'+
+    '<div class="stc"><span class="stc-ic fl">'+ic("flame")+'</span><div><b>'+T3(S.streak.c+' day'+(S.streak.c===1?"":"s"),S.streak.c+' дней',S.streak.c+' kun')+'</b><small>study streak</small></div></div>'+
     '<div class="stc"><div class="stc-ring">'+ringSVG(o.mastery,72,8,"b")+'<b class="sm">'+o.score+'</b></div><div><b>'+o.score+'</b><small>estimated score</small></div></div>'+
     '<div class="stc"><span class="stc-ic cal">'+ic("calendar")+'</span><div><b>'+(dl!==null?Math.max(0,dl)+" days":"Set date")+'</b><small>'+(dl!==null?"until your SAT":"<a href=\"javascript:onboard(true)\">add your test date</a>")+'</small></div></div></div>'+
    '<div class="t-grid">'+

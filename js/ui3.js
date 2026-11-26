@@ -6,7 +6,7 @@ function LPW(){var w=window.innerWidth||1000;return w>1100?7.4:w>760?5.8:4.6}
 function lpBuild(l,u){
   var key=u.id+"/"+l.id;if(LPC[key])return LPC[key];
   var tmp=document.createElement("div");tmp.innerHTML=l.h;
-  var pages=[],cur=null,lastT="The big idea";
+  var pages=[],cur=null,lastT=(typeof T3==="function"?T3("The big idea","Главная мысль","Asosiy gʻoya"):"The big idea");
   function start(t,cont){cur={t:t,kind:"read",html:[],w:0,cont:!!cont};pages.push(cur)}
   start(lastT);
   [].slice.call(tmp.childNodes).forEach(function(n){
@@ -48,18 +48,18 @@ function lpReader(){var P=LP;if(!P)return;var a=el("app");_viewLessonReader(a,P.
 function lpShow(dir){
   var P=LP,pg=P.seq[P.i],st=el("plStage"),h="",n=P.seq.length;if(!st)return;
   if(pg.kind==="cover"){var subs=[];P.b.pages.forEach(function(p){if(p.kind==="read"&&!p.cont&&subs.indexOf(p.t)<0)subs.push(p.t)});var ex=P.b.pages.filter(function(p){return p.kind==="example"}).length,ck=P.b.pages.filter(function(p){return p.kind==="check"}).length;
-    h='<div class="pg cover">'+uic(P.u,"xxl")+'<span class="eyebrow">Lesson '+(P.li+1)+' of '+P.u.lessons.length+' · '+esc(P.u.title.replace(/ \(.*\)$/,""))+'</span><h1>'+esc(P.l.t)+'</h1><div class="cv-meta"><span>'+ic("clock")+P.l.mins+' min</span><span>'+ic("layers")+n+' pages</span>'+(ex?'<span>'+ic("pen")+ex+' worked examples</span>':'')+(ck?'<span>'+ic("target")+ck+(ck===1?' check':' checks')+'</span>':'')+'</div>'+
+    h='<div class="pg cover">'+uic(P.u,"xxl")+'<span class="eyebrow">Lesson '+(P.li+1)+' of '+P.u.lessons.length+' · '+esc(P.u.title.replace(/ \(.*\)$/,""))+'</span><h1>'+esc(P.l.t)+'</h1><div class="cv-meta"><span>'+ic("clock")+P.l.mins+' min</span><span>'+ic("layers")+n+' pages</span>'+(ex?'<span>'+ic("pen")+ex+' '+T3("worked examples","разобранных примера","yechilgan misol")+'</span>':'')+(ck?'<span>'+ic("target")+ck+' '+(ck===1?T3("check","проверка","tekshiruv"):T3("checks","проверки","tekshiruv"))+'</span>':'')+'</div>'+
      (subs.length?'<div class="cv-list"><b>'+L2("In this lesson you will learn","В этом уроке ты узнаешь")+'</b>'+subs.map(function(s,i){return '<div class="cv-i"><span>'+(i+1)+'</span>'+esc(s)+'</div>'}).join("")+'</div>':'')+
-     (S.lessons[P.key]?'<div class="cv-done">'+ic("check")+' You completed this lesson — reviewing is how it sticks.</div>':'')+'</div>'}
-  else if(pg.kind==="terms"){h='<div class="pg"><span class="pg-kind k-terms">'+ic("lang")+'Key words</span><h2 class="pg-t">Words to know from this lesson</h2><p class="muted">Every word below appeared in this lesson. Say each English word out loud, then cover the right column and test yourself.</p><div class="terms no-gloss">'+P.b.terms.map(function(d){return '<div class="term"><b>'+esc(d.en)+'</b><span>'+esc(d.ru)+'</span></div>'}).join("")+'</div></div>'}
+     (S.lessons[P.key]?'<div class="cv-done">'+ic("check")+' '+T3("You completed this lesson — reviewing is how it sticks.","Урок пройден — повторение помогает закрепить.","Dars tugatildi — takrorlash mustahkamlaydi.")+'</div>':'')+'</div>'}
+  else if(pg.kind==="terms"){h='<div class="pg"><span class="pg-kind k-terms">'+ic("lang")+T3("Key words","Ключевые слова","Kalit soʻzlar")+'</span><h2 class="pg-t">'+T3("Words to know from this lesson","Слова из этого урока","Bu darsdagi soʻzlar")+'</h2><p class="muted">'+T3("Every word below appeared in this lesson. Say each English word out loud, then cover the right column and test yourself.","Все слова ниже встречались в этом уроке. Произнеси каждое английское слово вслух, потом закрой правый столбец и проверь себя.","Quyidagi soʻzlarning hammasi shu darsda uchradi. Har bir inglizcha soʻzni ovoz chiqarib ayt, keyin oʻng ustunni yopib, oʻzingni tekshir.")+'</p><div class="terms no-gloss">'+P.b.terms.map(function(d){return '<div class="term"><b>'+esc(d.en)+'</b><span>'+esc(d.ru)+'</span></div>'}).join("")+'</div></div>'}
   else if(pg.kind==="recap"){var r=P.b.rec,nx=P.u.lessons[P.li+1];
-    h='<div class="pg recap"><span class="pg-kind k-recap">'+ic("sparkles")+'Recap</span><h2 class="pg-t">What to remember</h2>'+
-     (r.f.length?'<div class="rc"><div class="rc-h">'+ic("sigma")+'Formulas & rules</div>'+r.f.map(function(x){return '<div class="fbox">'+esc(x)+'</div>'}).join("")+'</div>':'')+
-     (r.t.length?'<div class="rc"><div class="rc-h">'+ic("bulb")+'Key ideas</div><ul>'+r.t.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
-     (r.x.length?'<div class="rc warn"><div class="rc-h">'+ic("alert")+'Watch out for</div><ul>'+r.x.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
-     (!r.f.length&&!r.t.length&&!r.x.length?'<p>You worked through every page of this lesson. Explain the main idea out loud in one sentence — if you can, you own it.</p>':'')+
-     '<div class="rc-next">'+(nx?'<span>Up next: <b>'+esc(nx.t)+'</b></span>':'<span>This is the last lesson of the unit — time for the quiz.</span>')+'</div></div>'}
-  else{var kind=pg.kind==="check"?'<span class="pg-kind k-check">'+ic("pen")+'Check yourself</span>':pg.kind==="example"?'<span class="pg-kind k-ex">'+ic("bookOpen")+'Worked example</span>':(pg.cont?'':'<span class="pg-kind">'+ic("bulb")+'Concept</span>');
+    h='<div class="pg recap"><span class="pg-kind k-recap">'+ic("sparkles")+T3("Recap","Итог","Xulosa")+'</span><h2 class="pg-t">'+T3("What to remember","Что запомнить","Nimani eslab qolish kerak")+'</h2>'+
+     (r.f.length?'<div class="rc"><div class="rc-h">'+ic("sigma")+T3("Formulas & rules","Формулы и правила","Formulalar va qoidalar")+'</div>'+r.f.map(function(x){return '<div class="fbox">'+esc(x)+'</div>'}).join("")+'</div>':'')+
+     (r.t.length?'<div class="rc"><div class="rc-h">'+ic("bulb")+T3("Key ideas","Главные идеи","Asosiy gʻoyalar")+'</div><ul>'+r.t.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
+     (r.x.length?'<div class="rc warn"><div class="rc-h">'+ic("alert")+T3("Watch out for","Осторожно","Ehtiyot boʻl")+'</div><ul>'+r.x.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
+     (!r.f.length&&!r.t.length&&!r.x.length?'<p>'+T3("You worked through every page of this lesson. Explain the main idea out loud in one sentence — if you can, you own it.","Ты прошёл все страницы урока. Объясни главную идею вслух одним предложением — если получается, ты её усвоил.","Darsning hamma sahifalarini oʻtding. Asosiy gʻoyani bir gap bilan ovoz chiqarib tushuntir — uddalasang, uni oʻzlashtirding.")+'</p>':'')+
+     '<div class="rc-next">'+(nx?'<span>'+T3("Up next:","Дальше:","Keyingisi:")+' <b>'+esc(nx.t)+'</b></span>':'<span>'+T3("This is the last lesson of the unit — time for the quiz.","Это последний урок раздела — время для теста.","Bu boʻlimning oxirgi darsi — test vaqti keldi.")+'</span>')+'</div></div>'}
+  else{var kind=pg.kind==="check"?'<span class="pg-kind k-check">'+ic("pen")+T3("Check yourself","Проверь себя","Oʻzingni tekshir")+'</span>':pg.kind==="example"?'<span class="pg-kind k-ex">'+ic("bookOpen")+T3("Worked example","Разбор примера","Yechilgan misol")+'</span>':(pg.cont?'':'<span class="pg-kind">'+ic("bulb")+T3("Concept","Понятие","Tushuncha")+'</span>');
     h='<div class="pg lesson">'+kind+(pg.kind==="check"?'<h2 class="pg-t">Your turn</h2>':'<h2 class="pg-t">'+esc(pg.t)+'</h2>')+pg.html.join("")+'</div>'}
   st.innerHTML='<div class="pg-wrap '+(dir>0?"in-r":dir<0?"in-l":"in-f")+'">'+h+'</div>';
   st.scrollTop=0;var mc=document.querySelector(".mainc");if(mc)mc.scrollTop=0;window.scrollTo(0,0);

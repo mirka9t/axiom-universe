@@ -14,6 +14,9 @@ if(typeof QART!=="undefined")Object.assign(QART,{physics:["crystal","dome","towe
 
 /* ---------------- Ganymedes ---------------- */
 function uPro(){return !!(S.pro&&S.pro.until>Date.now())}
+/* Pro perks that shape the economy: 20% off in the shop, room for 10 streak freezes */
+function uPrice(it){var p=+(it&&it.price)||0;return uPro()?Math.round(p*.8/5)*5:p}
+function uFreezeCap(){return uPro()?10:5}
 function gMult(){var m=1;if((S.boost.x2Until||0)>Date.now())m*=2;if(uPro())m*=1.5;return m}
 function gPaint(){var w=el("mXp");if(w)w.textContent=fmtN(S.gany||0);document.querySelectorAll("[data-gany]").forEach(function(x){x.textContent=fmtN(S.gany||0)});
   var px=document.querySelector(".sf-card .pill.xp");if(px&&!px._g){px._g=1;px.title=T3("Ganymedes — tap for the shop","Ганимеды — открыть магазин","Ganimedlar — doʻkonni ochish");px.style.cursor="pointer";px.onclick=function(){go("/shop")};var pi=px.querySelector(".pi");if(pi)pi.outerHTML=GEM(15)}

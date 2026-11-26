@@ -75,15 +75,15 @@ function weekStrip(){var h="",names=["S","M","T","W","T","F","S"];for(var i=6;i>
 function spark(vals,w,h){var mx=Math.max.apply(null,vals.concat([1])),n=vals.length,pts=vals.map(function(v,i){return [(i*(w-4)/(n-1)+2).toFixed(1),(h-3-(v/mx)*(h-8)).toFixed(1)]});
   return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><path d="M'+pts.map(function(p){return p.join(" ")}).join(" L")+'" pathLength="1" class="fdraw"/></svg>'}
 var _vhG=viewHome;viewHome=function(a){_vhG(a);var th=a.querySelector(".t-head");if(!th)return;var xs=[];for(var i=13;i>=0;i--){var L_=S.log[dayStr(-i)];xs.push(L_?L_.xp:0)}
-  th.insertAdjacentHTML("afterend",'<div class="lvstrip card"><div class="lvs-l"><span class="lvs-badge">'+level()+'</span><div class="lvs-m">'+lvHTML()+'</div></div><div class="lvs-w">'+weekStrip()+'</div><div class="lvs-s"><small>XP · 14 days</small>'+spark(xs,150,40)+'</div></div>')};
+  th.insertAdjacentHTML("afterend",'<div class="lvstrip card"><div class="lvs-l"><span class="lvs-badge">'+level()+'</span><div class="lvs-m">'+lvHTML()+'</div></div><div class="lvs-w">'+weekStrip()+'</div><div class="lvs-s"><small>'+T3('XP · 14 days','XP · 14 дней','XP · 14 kun')+'</small>'+spark(xs,150,40)+'</div></div>')};
 
 /* ---------- line chart ---------- */
 var LCID=0;
 function lineChart(pts,o){o=o||{};var W=680,H=230,l=44,r=16,t=18,b=34,n=pts.length,vals=pts.map(function(p){return p.v}),mx=o.max!=null?o.max:Math.max.apply(null,vals.concat([1]))*1.15,mn=o.min||0,id="lg"+(++LCID);
   function X(i){return l+(W-l-r)*(n<2?0:i/(n-1))}function Y(v){return t+(H-t-b)*(1-(v-mn)/(mx-mn||1))}
   var s='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(o.col||"var(--blue)")+'" stop-opacity=".35"/><stop offset="1" stop-color="'+(o.col||"var(--blue)")+'" stop-opacity="0"/></linearGradient></defs>';
-  for(var g=0;g<=4;g++){var gv=mn+(mx-mn)*g/4,gy=Y(gv);s+='<path d="M'+l+' '+gy+' H'+(W-r)+'" class="lc-grid"/><text x="'+(l-8)+'" y="'+(gy+4)+'" class="lc-lab" text-anchor="end">'+(o.pct?Math.round(gv)+"%":Math.round(gv))+'</text>'}
-  var step=Math.ceil(n/8);pts.forEach(function(p,i){if(i%step===0||i===n-1)s+='<text x="'+X(i)+'" y="'+(H-10)+'" class="lc-lab" text-anchor="middle">'+p.l+'</text>'});
+  var lastLab=null;for(var g=0;g<=4;g++){var gv=mn+(mx-mn)*g/4,gy=Y(gv),lab=(o.pct?Math.round(gv)+"%":Math.round(gv));s+='<path d="M'+l+' '+gy+' H'+(W-r)+'" class="lc-grid"/>'+(lab!==lastLab?'<text x="'+(l-8)+'" y="'+(gy+4)+'" class="lc-lab" text-anchor="end">'+lab+'</text>':'');lastLab=lab}
+  var step=Math.ceil(n/8);pts.forEach(function(p,i){if(i===n-1||i%step===0&&n-1-i>=step*0.6)s+='<text x="'+X(i)+'" y="'+(H-10)+'" class="lc-lab" text-anchor="middle">'+p.l+'</text>'});
   var d=pts.map(function(p,i){return (i?"L":"M")+X(i).toFixed(1)+" "+Y(p.v).toFixed(1)}).join(" ");
   s+='<path d="'+d+' L'+X(n-1).toFixed(1)+' '+(H-b)+' L'+X(0).toFixed(1)+' '+(H-b)+' Z" fill="url(#'+id+')" class="ffade"/>';
   s+='<path d="'+d+'" pathLength="1" class="fdraw lc-line" style="stroke:'+(o.col||"var(--blue)")+'"/>';
@@ -97,7 +97,7 @@ function series(kind,days){var out=[];for(var i=days-1;i>=0;i--){var k=dayStr(-i
 var CHART={k:"xp",d:30};
 function chartHTML(){var k=CHART.k,o={xp:{col:"var(--yel)"},q:{col:"var(--blue)"},acc:{col:"var(--grn)",pct:1,max:100},s:{col:"var(--violet)",min:200,max:800}}[k];
   var data=series(k,CHART.d),tot=data.reduce(function(m,p){return m+p.v},0);
-  var sum=k==="xp"?tot+" XP in "+CHART.d+" days":k==="q"?tot+" questions in "+CHART.d+" days":k==="acc"?"Daily accuracy (days you practiced)":"Estimated score over time";
+  var sum=k==="xp"?T3(tot+" XP in "+CHART.d+" days","За "+CHART.d+" дней: "+tot+" XP",CHART.d+" kunda "+tot+" XP"):k==="q"?T3(tot+" questions in "+CHART.d+" days","За "+CHART.d+" дней: вопросов — "+tot,CHART.d+" kunda "+tot+" ta savol"):k==="acc"?T3("Daily accuracy (days you practiced)","Точность по дням (когда ты занимался(ась))","Kunlik aniqlik (mashq qilgan kunlaring)"):T3("Estimated score over time","Прогноз балла со временем","Vaqt oʻtishi bilan taxminiy ball");
   return '<div class="ch-sum">'+sum+'</div>'+lineChart(data,o)}
 function chartSet(k,d){if(k)CHART.k=k;if(d)CHART.d=d;var c=el("chartBox");if(c)c.innerHTML=chartHTML();document.querySelectorAll(".chtabs button[data-k]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-k")===CHART.k)});document.querySelectorAll(".chtabs button[data-d]").forEach(function(b){b.classList.toggle("on",+b.getAttribute("data-d")===CHART.d)})}
 function heatmap(){var h="",start=new Date();start.setDate(start.getDate()-104-start.getDay());var mx=1;for(var k in S.days)mx=Math.max(mx,S.days[k]);
@@ -108,7 +108,7 @@ var _vpG=viewProgress;
 viewProgress=function(a){var tmp=document.createElement("div");_vpG(tmp);var o=overall(),acct=S.answered?Math.round(100*S.correctN/S.answered):0,totalCrowns=0;UNITS.forEach(function(u){totalCrowns+=crowns(u)});
   a.innerHTML='<section class="prog"><div class="pg-h"><div><h1>Progress</h1><p>Every question, lesson and minute you study is tracked here. Watch the lines go up.</p></div><button class="btn sm" onclick="onboard(true)">'+ic("user")+'Edit details</button></div>'+
    '<div class="pstats"><div class="card ps lvc"><span class="lvs-badge big">'+level()+'</span><div style="flex:1">'+lvHTML()+'</div></div>'+
-   '<div class="card ps"><span class="stc-ic fl">'+ic("flame")+'</span><div><b>'+S.streak.c+' days</b><small>streak · best '+(S.bestStreak||S.streak.c)+'</small></div></div>'+
+   '<div class="card ps"><span class="stc-ic fl">'+ic("flame")+'</span><div><b>'+(function(n){return T3(n+(n===1?" day":" days"),n+" "+(n%10===1&&n%100!==11?"день":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"дня":"дней"),n+" kun")})(S.streak.c)+'</b><small>streak · best '+(S.bestStreak||S.streak.c)+'</small></div></div>'+
    '<div class="card ps"><span class="stc-ic cal">'+ic("target")+'</span><div><b>'+acct+'%</b><small>accuracy on '+S.answered+' questions</small></div></div>'+
    '<div class="card ps"><span class="stc-ic cr">'+ic("crownf")+'</span><div><b>'+totalCrowns+' / '+UNITS.length*5+'</b><small>mastery crowns</small></div></div></div>'+
    '<div class="card chartc"><div class="chtabs"><div class="seg">'+[["xp","XP"],["q","Questions"],["acc","Accuracy"],["s","Est. score"]].map(function(x){return '<button data-k="'+x[0]+'" onclick="chartSet(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div><div class="seg">'+[[7,"7d"],[30,"30d"],[90,"90d"]].map(function(x){return '<button data-d="'+x[0]+'" onclick="chartSet(null,'+x[0]+')">'+x[1]+'</button>'}).join("")+'</div></div><div id="chartBox"></div></div>'+
@@ -159,7 +159,7 @@ var _soG=settingsOpen;settingsOpen=function(){_soG();var set=document.querySelec
 .pgrid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}@media(max-width:900px){.pgrid2{grid-template-columns:1fr}}
 .heat{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}.hm-col{display:flex;flex-direction:column;gap:4px}
 .heat i,.hm-leg i{width:14px;height:14px;border-radius:4px;display:block;background:var(--soft);border:1px solid var(--line)}
-.h1{background:color-mix(in srgb,var(--grn) 30%,var(--soft))!important}.h2{background:color-mix(in srgb,var(--grn) 55%,var(--soft))!important}.h3{background:color-mix(in srgb,var(--grn) 78%,var(--soft))!important}.h4{background:var(--grn)!important}
+.heat .h1{background:color-mix(in srgb,var(--grn) 30%,var(--soft))!important}.heat .h2{background:color-mix(in srgb,var(--grn) 55%,var(--soft))!important}.heat .h3{background:color-mix(in srgb,var(--grn) 78%,var(--soft))!important}.heat .h4{background:var(--grn)!important}
 .heat i.t{outline:2px solid var(--blue);outline-offset:1px}
 .hm-leg{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:11.5px;color:var(--ink2)}
 .big-score{font-family:var(--disp);font-size:54px;font-weight:900;line-height:1;margin:6px 0 12px;background:linear-gradient(135deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}

@@ -26,7 +26,7 @@ module.exports = async function handler(req, res) {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5", max_tokens: Math.min(1600, +(body.max_tokens) || 900), messages: merged })
+      body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5", max_tokens: Math.min(4000, +(body.max_tokens) || 900), messages: merged })
     });
     const j = await r.json();
     if (!r.ok) { res.status(502).json({ error: (j && j.error && j.error.message) || "upstream" }); return; }

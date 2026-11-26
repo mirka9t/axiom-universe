@@ -17,7 +17,7 @@ function nxvCol(){var dark=document.documentElement.getAttribute("data-theme")!=
 /* a crisp, responsive canvas */
 function nxvCanvas(host,ratio,maxH){var c=document.createElement("canvas");c.className="nxv-cv";host.appendChild(c);var o={cv:c,g:c.getContext("2d"),w:0,h:0};
   function rs(){var w=Math.max(260,host.clientWidth||600),h=Math.min(maxH||420,Math.round(w*(ratio||.5))),d=Math.min(window.devicePixelRatio||1,2);c.width=w*d;c.height=h*d;c.style.height=h+"px";o.w=w;o.h=h;o.g.setTransform(d,0,0,d,0,0);if(o.onresize)o.onresize()}
-  rs();var ro=window.ResizeObserver?new ResizeObserver(function(){rs()}):null;if(ro)ro.observe(host);o.rs=rs;return o}
+  rs();var lw=host.clientWidth,ro=window.ResizeObserver?new ResizeObserver(function(){var w=host.clientWidth;if(w===lw)return;lw=w;requestAnimationFrame(rs)}):null;if(ro)ro.observe(host);o.rs=rs;return o}
 /* animation that runs only while visible (and never with reduced motion unless the widget asks) */
 function nxvLoop(el,fn,always){var vis=false,raf=0,last=0;var io=new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis&&!raf){last=0;raf=requestAnimationFrame(tick)}},{threshold:.05});io.observe(el);
   function tick(t){raf=0;if(!el.isConnected){io.disconnect();return}if(!vis)return;var dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!(NX.rm()&&!always)||dt===0)fn(dt,t);else fn(0,t);raf=requestAnimationFrame(tick)}

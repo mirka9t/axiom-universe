@@ -62,7 +62,7 @@ function uvDrawSys(g,si,X,Y,s,alpha,hl){if(alpha<=.01)return;var G=UV.G,sys=USYS
   back.forEach(planet);
   var gl=R*(s<.5?.62:.5);g.globalAlpha=alpha*(hl?1:.9);g.drawImage(uvGlow(sys.star),X-gl,Y-gl,gl*2,gl*2);g.globalAlpha=alpha;
   front.forEach(planet);
-  if(s<.5){var ly=Y+R*ry*1.25+16;g.font="800 "+Math.round(Math.max(12,R*.16))+"px Inter,system-ui,sans-serif";g.textAlign="center";g.fillStyle=uvHex(sys.c1,hl?1:.75);g.shadowColor=sys.c1;g.shadowBlur=hl?14:6;g.fillText(sys.id,X,ly);g.shadowBlur=0;
+  if(s<.5){var ly=Y+R*ry*1.25+16;g.font="800 "+Math.round(Math.max(12,R*.16))+"px Inter,system-ui,sans-serif";g.textAlign="center";g.fillStyle=uvHex(sys.c1,hl?1:.75);g.shadowColor=sys.c1;g.shadowBlur=hl?14:6;g.fillText(sys.id+(sys.name?"  "+T(sys.name):""),X,ly);g.shadowBlur=0;
     if(hl){g.strokeStyle=uvHex(sys.c1,.55+.35*Math.sin(UV.T*4));g.lineWidth=1.5;g.beginPath();g.ellipse(X,Y,R*1.3,R*1.3*ry+12,0,0,6.2832);g.stroke()}}
   g.restore()}
 function uvFrame(now){UV.raf=requestAnimationFrame(uvFrame);if(!QH.on||document.hidden)return;var dt=Math.min(.05,(now-(UV.last||now))/1000);UV.last=now;

@@ -34,7 +34,7 @@ function diagFinish(){var D=DG;D.done=true;clearInterval(window._dgt);var res={}
   sfx("done");confetti(140);go("/diagnostic/results")}
 function diagPriority(uid){var d=S.diag;if(!d||!d.res)return 1;var r=d.res[uid];if(!r){var D=domainOf(uid),bad=D.units.filter(function(id){return d.res[id]&&d.res[id].st!=="c"}).length;return bad?1:2}return r.st==="c"?(r.t>120?1:3):0}
 function diagResults(a){var d=S.diag;if(!d)return go("/diagnostic");
-  var doms=DOMAINS.filter(function(D){return D.id!=="pro"}).map(function(D){var tot=0,ok=0;D.units.forEach(function(id){var r=d.res[id];if(r){tot++;if(r.st==="c")ok++}});return [D,ok,tot]});
+  var doms=DOMAINS.filter(function(D){return D.id!=="pro"&&D.id!=="uni"}).map(function(D){var tot=0,ok=0;D.units.forEach(function(id){var r=d.res[id];if(r){tot++;if(r.st==="c")ok++}});return [D,ok,tot]});
   var fix=[],grow=[],keep=[];UNITS.forEach(function(u){if(u.id==="words")return;var p=diagPriority(u.id);(p===0?fix:p===1?grow:keep).push(u)});
   function unitRow(u,why){var mins=u.lessons.reduce(function(s,l){return s+l.mins},0),r=d.res[u.id];return '<a class="gd-row" href="#/unit/'+u.id+'">'+uic(u)+'<div><b>'+esc(u.title)+'</b><small>'+why+' · '+u.lessons.length+' lessons · ~'+Math.round(mins/60*10)/10+' h</small></div>'+(r?'<span class="gd-st '+r.st+'">'+(r.st==="c"?ic("check"):r.st==="d"?"?":ic("x"))+'</span>':'')+ic("chevR","pl-go")+'</a>'}
   var topFix=fix.slice(0,3).map(function(u){return u.title}).join(", ");

@@ -2,7 +2,7 @@
    AXIOM — lesson player upgrades for long lessons
    ===================================================================== */
 if(!S.flagPages)S.flagPages=[];
-function lpLabel(p,i){if(!p)return "";if(p.kind==="cover")return "Introduction";if(p.kind==="terms")return "Key words";if(p.kind==="recap")return "Recap";if(p.kind==="check")return "Check yourself";return p.t||"Page "+(i+1)}
+function lpLabel(p,i){if(!p)return "";if(p.kind==="cover")return T3("Introduction","Введение","Kirish");if(p.kind==="terms")return T3("Key words","Ключевые слова","Kalit soʻzlar");if(p.kind==="recap")return T3("Recap","Итог","Xulosa");if(p.kind==="check")return T3("Check yourself","Проверь себя","Oʻzingni tekshir");return p.t||T3("Page ","Страница ","Sahifa ")+(i+1)}
 function lpDeepStart(){if(!LP)return -1;for(var i=0;i<LP.seq.length;i++){var p=LP.seq[i];if(p.t&&/^Going deeper/.test(p.t))return i}return -1}
 function lpToc(){if(!LP)return;var groups=[],last=null;LP.seq.forEach(function(p,i){var lab=lpLabel(p,i);if(p.kind==="check"){if(last)last.checks++;return}if(last&&last.lab===lab){last.n++;return}last={lab:lab,i:i,n:1,checks:0,deep:false};groups.push(last)});
   var ds=lpDeepStart();groups.forEach(function(g){g.deep=ds>-1&&g.i>=ds&&g.lab!=="Key words"&&g.lab!=="Recap"});
@@ -15,7 +15,7 @@ function lpGoto(key,i){S.lpos=S.lpos||{};S.lpos[key]=i;var was=S.lessons[key];if
 var _lsU=lpShow;lpShow=function(d){_lsU(d);if(!LP)return;var st=el("plStage");if(!st)return;var p=LP.seq[LP.i],ds=lpDeepStart(),pg=st.firstElementChild;
   if(ds>-1&&LP.i>=ds&&p&&p.kind!=="terms"&&p.kind!=="recap"&&pg&&!pg.querySelector(".deep-rib"))pg.insertAdjacentHTML("afterbegin",'<div class="deep-rib">'+ic("sparkles")+'Deep dive</div>');
   if(p&&p.kind==="cover"&&pg&&ds>-1&&!pg.querySelector(".cv-deep")){var mt=pg.querySelector(".cv-meta");if(mt)mt.insertAdjacentHTML("beforeend",'<span class="cv-deep">'+ic("sparkles")+'deep dive</span>')}
-  if(p&&(p.kind==="read"||p.kind==="example")&&pg&&!pg.querySelector(".pg-flag")){var on=S.flagPages.some(function(f){return f.k===LP.key+"#"+LP.i});pg.insertAdjacentHTML("beforeend",'<div class="pg-flag"><button class="flagb'+(on?" on":"")+'" id="lpFlagBtn" onclick="lpFlag()">'+ic("flag")+'<span>Didn\u2019t get it? Flag this page</span></button></div>')}
+  if(p&&(p.kind==="read"||p.kind==="example")&&pg&&!pg.querySelector(".pg-flag")){var on=S.flagPages.some(function(f){return f.k===LP.key+"#"+LP.i});pg.insertAdjacentHTML("beforeend",'<div class="pg-flag"><button class="flagb'+(on?" on":"")+'" id="lpFlagBtn" onclick="lpFlag()">'+ic("flag")+'<span>'+T3("Didn\u2019t get it? Flag this page","Непонятно? Отметь эту страницу","Tushunmadingmi? Bu sahifani belgila")+'</span></button></div>')}
   var c=el("plCount");if(c&&!c.classList.contains("tocable")){c.classList.add("tocable");c.title="Contents";c.onclick=lpToc}};
 var _vlL=viewLesson;viewLesson=function(a,uid,lid){_vlL(a,uid,lid);var p=a.querySelector("#qmLesson .qm-pop");if(p)p.insertAdjacentHTML("afterbegin",'<button class="qm-i" onclick="qmClose();lpToc()"><span class="qm-ic">'+ic("list")+'</span><span>Contents</span></button>')};
 var _vrL=viewRevise;viewRevise=function(a){_vrL(a);if(!S.flagPages.length)return;var sec=a.querySelector("section");if(!sec)return;
