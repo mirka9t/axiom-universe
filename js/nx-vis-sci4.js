@@ -23,14 +23,15 @@ nxvDef("gas",{icon:"flame",t:t("A box of gas","Ящик с газом","Gazli qu
   function geo(){bx=14;by=14;bw=C.w-28;bh=C.h-28}
   function s0(){return .8*bw*Math.sqrt(T/300)}
   function mk(){var a=Math.random()*6.2832,s=s0()*(.5+Math.random()),xp=bx+bw*V;return {x:bx+6+Math.random()*(xp-bx-12),y:by+6+Math.random()*(bh-12),vx:Math.cos(a)*s,vy:Math.sin(a)*s}}
-  function fill(){while(P.length<N)P.push(mk());if(P.length>N)P.length=N}
+  function norm(){var s2=0;P.forEach(function(p){s2+=p.vx*p.vx+p.vy*p.vy});var want=1.0833*s0()*s0()*P.length;if(s2>0){var k=Math.sqrt(want/s2);P.forEach(function(p){p.vx*=k;p.vy*=k})}}
+  function fill(){while(P.length<N)P.push(mk());if(P.length>N)P.length=N;norm()}
   function theory(){return 101*(N/80)*(T/300)/V}
   function tick0(){aI=0;aT=0}
-  var lastW=0;C.onresize=function(){var ow=bw,oh=bh;geo();if(lastW&&ow){P.forEach(function(p){p.x=bx+(p.x-14)*bw/ow;p.y=by+(p.y-14)*bh/oh;p.vx*=bw/ow;p.vy*=bw/ow})}lastW=C.w;draw()};
+  var lastW=0;C.onresize=function(){var ow=bw,oh=bh;geo();if(lastW&&ow){P.forEach(function(p){p.x=bx+(p.x-14)*bw/ow;p.y=by+(p.y-14)*bh/oh;p.vx*=bw/ow;p.vy*=bw/ow});norm()}lastW=C.w;draw()};
   geo();fill();
   function step(dt){var xp=bx+bw*V,r=3.5,imp=0;for(var i=0;i<P.length;i++){var p=P[i];p.x+=p.vx*dt;p.y+=p.vy*dt;
-    if(p.x<bx+r){p.x=bx+r;if(p.vx<0){imp+=-2*p.vx;p.vx=-p.vx}}if(p.x>xp-r){p.x=xp-r;if(p.vx>0){imp+=2*p.vx;p.vx=-p.vx}}
-    if(p.y<by+r){p.y=by+r;if(p.vy<0){imp+=-2*p.vy;p.vy=-p.vy}}if(p.y>by+bh-r){p.y=by+bh-r;if(p.vy>0){imp+=2*p.vy;p.vy=-p.vy}}}
+    if(p.x<bx+r){p.x=Math.min(2*(bx+r)-p.x,xp-r);if(p.vx<0){imp+=-2*p.vx;p.vx=-p.vx}}if(p.x>xp-r){p.x=Math.max(2*(xp-r)-p.x,bx+r);if(p.vx>0){imp+=2*p.vx;p.vx=-p.vx}}
+    if(p.y<by+r){p.y=Math.min(2*(by+r)-p.y,by+bh-r);if(p.vy<0){imp+=-2*p.vy;p.vy=-p.vy}}if(p.y>by+bh-r){p.y=Math.max(2*(by+bh-r)-p.y,by+r);if(p.vy>0){imp+=2*p.vy;p.vy=-p.vy}}}
    var k=Math.exp(-dt/5);aI=aI*k+imp/(2*((bx+bw*V-bx-7)+(bh-7)));aT=aT*k+dt;imp=0}
   function meas(){if(aT<.6)return theory();var sref=.8*bw,ref=80*(sref*sref*1.0833/2)/((bw-7)*(bh-7));return (aI/aT)*101/ref}
   function draw(){var g=C.g,c=nxvCol(),w=C.w,h=C.h,xp=bx+bw*V;g.fillStyle=c.bg;g.fillRect(0,0,w,h);

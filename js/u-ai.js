@@ -14,7 +14,7 @@ var UAI={mode:null,sample:null,ready:false,ctl:null,turns:[]};
 (function(){
   function done(){UAI.ready=true;uaiBadge()}
   if(window.claude&&typeof claude.use==="function"){claude.use("sample").then(function(s){if(s){UAI.sample=s;UAI.mode="claude"}else uaiProbe(done);done()}).catch(function(){uaiProbe(done)})}else uaiProbe(done);
-  function uaiProbe(cb){if(!/^https?:/.test(location.protocol)||/claudeusercontent|claude\.ai/.test(location.host)||!(window.AXIOM_API||/\.vercel\.app$/.test(location.hostname))){cb();return}fetch("api/ask",{method:"GET",cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.ok)UAI.mode="api";cb()}).catch(function(){cb()})}
+  function uaiProbe(cb){if(!/^https?:/.test(location.protocol)||/claudeusercontent|claude\.ai/.test(location.host)||(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.AXIOM_API)){cb();return}fetch("api/ask",{method:"GET",cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.ok)UAI.mode="api";cb()}).catch(function(){cb()})}
 })();
 function uaiOn(){return UAI.mode==="claude"||UAI.mode==="api"}
 function uaiBadge(){var w=document.querySelector("#axiChat .axc-who small");if(w)w.innerHTML='<i class="axc-dot'+(uaiOn()?" ai":"")+'"></i>'+(uaiOn()?T3("Claude-powered · knows every lesson","На базе Claude · знает все уроки","Claude asosida · har bir darsni biladi"):T3("Offline brain · knows every lesson","Офлайн-мозг · знает все уроки","Oflayn aql · har bir darsni biladi"));var b=document.querySelector("#axiChat .axc-who b");if(b)b.textContent="Axilotti"}
@@ -48,7 +48,7 @@ function uaiRules(){return "You are Axilotti, a warm, lively axolotl tutor insid
 
 /* ---------------- talking to Claude ---------------- */
 function uaiAsk(turns,opts){opts=opts||{};if(UAI.mode==="claude"){UAI.ctl=new AbortController();return UAI.sample(turns,{modelTier:opts.tier||"quick",cache:false,signal:UAI.ctl.signal,onText:opts.onText}).then(function(r){return r.text})}
-  if(UAI.mode==="api")return fetch("api/ask",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns,max_tokens:opts.max||900})}).then(function(r){if(!r.ok)throw {code:"upstream_error"};return r.json()}).then(function(j){if(!j||!j.text)throw {code:"empty_completion"};if(opts.onText)opts.onText({text:j.text});return j.text});
+  if(UAI.mode==="api")return fetch("api/ask",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns,max_tokens:opts.max||900})}).then(function(r){if(r.status===429)throw {code:"rate_limited"};if(!r.ok)throw {code:"upstream_error"};return r.json()}).then(function(j){if(!j||!j.text)throw {code:"empty_completion"};if(opts.onText)opts.onText({text:j.text});return j.text});
   return Promise.reject({code:"not_granted"})}
 function uaiAskJSON(prompt){if(UAI.mode==="claude")return UAI.sample.json(prompt,{modelTier:"quick"});return uaiAsk([{role:"user",content:prompt}],{max:1400}).then(function(t){var m=/[\[{][\s\S]*[\]}]/.exec(t);if(!m)throw {code:"invalid_json"};return JSON.parse(m[0])})}
 function uaiFail(e){if(e&&(e.code==="not_granted"||e.code==="sampling_disabled"||e.code==="not_declared"||e.code==="capability_disabled"))UAI.mode=null,uaiBadge();

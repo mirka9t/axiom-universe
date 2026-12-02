@@ -338,17 +338,31 @@ module.exports = async function handler(req, res) {
       if (u.role !== "admin") return fail(res, 403, "not_admin");
 
       if (action === "admin_overview") {
-        const users = await rest(c, "GET", "axiom_users?select=id,pro_until,banned,created_at&limit=10000");
-        const pays = await rest(c, "GET", "axiom_payments?select=status,amount,kind,reviewed_at&limit=10000");
+        const users = await rest(c, "GET", "axiom_users?select=id,username,display_name,pro_until,banned,created_at,last_seen&limit=10000");
+        const pays = await rest(c, "GET", "axiom_payments?select=user_id,status,amount,kind,created_at,reviewed_at&order=created_at.desc&limit=10000");
+        const prog = await rest(c, "GET", "axiom_progress?select=user_id,xp:data->xp&limit=10000");
         const now = Date.now(), month = new Date().toISOString().slice(0, 7);
+        /* the last 14 days, oldest first, for the sign-up chart */
+        const days = [];
+        for (let i = 13; i >= 0; i--) days.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
+        const who = {};
+        users.forEach((x) => { who[x.id] = { username: x.username, name: x.display_name }; });
+        const pending = pays.filter((p) => p.status === "pending");
         return send(res, 200, {
           users: users.length,
           pro: users.filter((x) => x.pro_until && Date.parse(x.pro_until) > now).length,
           suspended: users.filter((x) => x.banned).length,
           new7: users.filter((x) => Date.parse(x.created_at) > now - 7 * 864e5).length,
-          pending: pays.filter((p) => p.status === "pending").length,
+          active7: users.filter((x) => x.last_seen && Date.parse(x.last_seen) > now - 7 * 864e5).length,
+          pending: pending.length,
+          pending_amount: pending.reduce((s, p) => s + p.amount, 0),
           approved_month: pays.filter((p) => p.status === "approved" && String(p.reviewed_at || "").slice(0, 7) === month).reduce((s, p) => s + p.amount, 0),
-          approved_total: pays.filter((p) => p.status === "approved").reduce((s, p) => s + p.amount, 0)
+          approved_total: pays.filter((p) => p.status === "approved").reduce((s, p) => s + p.amount, 0),
+          days,
+          signups: days.map((d) => users.filter((x) => String(x.created_at || "").slice(0, 10) === d).length),
+          top: (prog || []).map((p) => ({ id: p.user_id, xp: +p.xp || 0 })).filter((p) => p.xp > 0 && who[p.id])
+            .sort((x, y) => y.xp - x.xp).slice(0, 5).map((p) => Object.assign({ xp: p.xp }, who[p.id])),
+          recent: pays.slice(0, 6).map((p) => ({ kind: p.kind, amount: p.amount, status: p.status, created_at: p.created_at, username: (who[p.user_id] || {}).username || null }))
         });
       }
 

@@ -52,7 +52,16 @@ Three new units, fully in English and Russian, each with practice, a quiz, flash
 Files: `js/u-c-phx1–3.js`, `js/u-c-biox1–2.js`, `js/u-c-chx1–2.js`. Every number in the worked examples was checked by calculation.
 
 ## Axilotti with Claude (optional)
-Inside a Claude artifact Axilotti answers with Claude automatically. On Vercel, add the environment variable `ANTHROPIC_API_KEY` (Settings → Environment Variables) and redeploy — `api/ask.js` then answers questions, writes quizzes and checks summaries. Optional: `ANTHROPIC_MODEL`. On a custom domain, add `<script>window.AXIOM_API=true</script>` before the other scripts in index.html. Without a key everything still works with the offline brain.
+Inside a Claude artifact Axilotti answers with Claude automatically. On your own site, `api/ask.js` (a Vercel function using the official `@anthropic-ai/sdk`) gives Axi the same brain. Add these environment variables in Vercel (Settings → Environment Variables) and redeploy so the SDK is installed:
+
+| Variable | Needed? | What it does |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | yes, for online answers | your Claude API key; it stays on the server and never reaches the browser |
+| `ANTHROPIC_MODEL` | no | model id; default `claude-opus-5-5`. `claude-haiku-5-5` is far cheaper and still good for short tutoring answers |
+| `ANTHROPIC_EFFORT` | no | `low`, `medium` (default) or `high` — how hard the model thinks before answering |
+| `AXI_RATE_LIMIT` | no | questions allowed per visitor (IP) per 10 minutes; default 30 |
+
+The server adds Axi's teaching instructions (persona, step-by-step teaching, answering in the student's language, how to use AXIOM, safety rules) and caches them, so each question costs less. The browser checks `api/ask` once on any http(s) address, custom domains included; on `localhost` set `window.AXIOM_API=true` to test it. Without a key everything still works with the offline brain.
 
 ## AXIOM Nexus layer
 A frontend-only layer loaded after `platform-focus.js` and before `start.js`. It changes no existing file's behaviour except by wrapping functions, so it can be removed by deleting its script tags.
@@ -179,8 +188,68 @@ Psychology grew from 10 units / 25 lessons to **23 units / 66 lessons** (files `
 - **Honesty:** the course says plainly that it gives a strong graduate's knowledge base but not a licence; practising as a psychologist needs supervised training and registration.
 - Helpers for new psychology files: `PSQ` (three-language question), `PSL` (add a lesson), `PSTERMS` (term table) in `u-c-psy01.js`.
 
-## Reading room, ten bigger units and nine simulations (latest round)
-40 new lessons in 10 units, 4 lessons each. They are longer than earlier rounds: about 400–1100 words of English running text each, plus tables, worked examples and diagrams. Each has a full English and Russian text and an Uzbek summary. Every unit has 10 practice questions (11 in the statistics unit), 6 quiz questions, 8 flashcards and links to free sources. The numbers and facts checked are listed at the top of each file.
+## Phone app, admin v2 and a bigger Chemistry and Biology (latest round)
+**On a phone AXIOM now behaves like an app, not a shrunken website** (`js/nx-mobile.js`, styles at the end of `css/design.css`):
+- it opens on **Today** instead of the star map, and one bottom bar is used everywhere: **Today · Learn · Axi · Practice · More**. Axi sits in the middle of the bar and opens the chat, so no floating button covers the text;
+- the star map is still one tap away (More → "All subjects · star map"), and the bar stays visible on it;
+- form fields use 16 px text, so iPhones no longer zoom in when you tap one;
+- titles are no longer cut off, page tips no longer cover the content, and parallax only runs with a mouse;
+- measured at 390 px: no sideways scrolling and almost no layout shift on the main pages.
+
+**Admin v2** (`js/nx-admin2.js`, plus a richer `admin_overview` in `api/cloud.js`). The workspace now has seven tabs, and all of them work on a phone:
+- **Overview:** users, users active in the last 7 days, Pro, pending payments and the amount waiting, sign-ups over 14 days, top learners and the latest payments;
+- **Payments:** CSV export;
+- **Users:** sorting and CSV export;
+- **Leaderboard:** in browser-only mode;
+- **Content:** units, lessons, practice, quiz and cards per subject, words, and how many lessons are fully in Uzbek;
+- **Setup** and **Data.**
+
+**8 new units, 32 lessons, each in full English, Russian and Uzbek.** Each lesson has a short story to open it, plain explanations, two checks, a "common mistakes" box, key terms and at least one diagram drawn for phones. Each unit has 10 practice questions, 6 quiz questions, 8 flashcards and free sources. The facts and numbers checked are listed at the top of each file.
+
+| Subject | Unit | Lessons | Files |
+|---|---|---|---|
+| Chemistry | Valency, Formulas & Names | valency; writing formulas from valency (crisscross); oxidation states; naming compounds | `u-c-ch7a–b.js` |
+| Chemistry | Oxides, Bases, Acids & Salts | oxides; bases and alkalis; acids; salts and the links between the classes | `u-c-ch8a–b.js` |
+| Chemistry | Chemical Equations in Depth | reading, balancing and types; ionic equations; redox by electron balance; calculations from equations | `u-c-ch9a–d.js` |
+| Chemistry | Organic Chemistry I | structure, isomers and shapes; alkanes; alkenes and alkynes; benzene | `u-c-ch10a–d.js` |
+| Chemistry | Organic Chemistry II | alcohols and phenol; aldehydes and ketones; acids, esters, fats and soap; amines, proteins and sugars | `u-c-ch11a–d.js` |
+| Biology | Genetics Problems | Mendel and Punnett squares; 9 : 3 : 3 : 1; blood groups and sex-linked traits; pedigrees | `u-c-bi7a–d.js` |
+| Biology | Animal Diversity | sponges, jellyfish and worms; molluscs, arthropods and starfish; fish, amphibians and reptiles; birds, mammals and conservation | `u-c-bi8a–d.js` |
+| Biology | Human Body II | bones, joints and muscles; the eye; hearing, balance, smell, taste and touch; reproduction, development and growing up | `u-c-bi9a–d.js` |
+
+Each unit is placed next to the unit it builds on (for example, Valency comes right after "Bonds, Reactions & the Mole", and Human Body II right after the first human-body unit).
+
+**Smaller fixes:**
+- the next-step coach speaks Uzbek;
+- large first letters work with Oʻ and Gʻ;
+- the FAQ about Pro and Ganymedes is accurate;
+- the terms describe both browser-only and server mode.
+
+**Production:**
+- `@anthropic-ai/sdk` is now in `package.json` and `package-lock.json`, so Vercel installs it for `api/ask.js`;
+- `vercel.json` stops any caching of `/api/*` and adds HSTS;
+- cache: axiom-universe-v42.
+
+**Checked:**
+- every page of the 8 units was opened in all three languages with no errors;
+- every diagram was looked at on a 390 px phone screen in all three languages;
+- a whole-app crawl covered every route, subject, unit and lesson.
+
+## A guide to the app, Axi in 3D and everything in Uzbek
+- **"How AXIOM works"** (`#/howto`, `js/nx-howto.js`): a guide page with four steps to start, twelve places in the app (each one opens it), "ask Axi" chips and answers to six common questions (is it free, where progress is saved, installing on a phone, changing the language, XP and Ganymedes, what to do when stuck). "Show me around" starts the guided tour. It is reachable from the **?** button in the top bar, the Tools menu, the sidebar, and a one-time welcome card on the home page.
+- **Axi in 3D** (`js/nx-axi3d.js`): soft light and shade, glossy eyes, a highlight on the head and a shadow on the ground, added as overlays so skins and shop items still work. Axi's eyes follow the pointer (or the last tap), cards tilt in 3D under the mouse, and subject pages get layered parallax while scrolling. Turned off with "reduce motion"; tilt is skipped on touch screens.
+- **Text size in lessons** (`js/nx-clarity.js`): an **Aa** button next to the "Ask Axi" chips cycles 100% → 112% → 125%. The choice is saved with the progress.
+- **Uzbek in full:** all 40 lessons of the previous round, the 12 reading-room articles (with their subtitles) and the reading-room intro are now full Uzbek texts instead of summaries, with Uzbek check questions, glossaries and diagram labels. Diagrams in Russian and Uzbek use decimal commas (0,62; 98,5 °C).
+- **Smarter Axi online:** `api/ask.js` was rewritten on the official SDK, with Axi's teaching instructions on the server, prompt caching, a per-visitor limit, clear error messages and a polite answer when a request is declined (see "Axilotti with Claude" above).
+- **Saved and synced:** reading-room marks, text size and the guide's "seen" flags live in the saved progress, so accounts sync them with everything else.
+- **Fixes:**
+  - the gas simulation now matches pV = nRT to about 1% (it read about 14% low);
+  - diagrams no longer clip or overlap labels in Russian and Uzbek (onion, caffeine, procrastination loop, al-Khwarizmi, Ulugh Beg, GPS);
+  - the Russian caffeine title calls caffeine a stimulant ("стимулятор") rather than "наркотик".
+- Cache: axiom-universe-v41 (now v42, see above).
+
+## Reading room, ten bigger units and nine simulations
+40 new lessons in 10 units, 4 lessons each. They are longer than earlier rounds: about 400–1100 words of English running text each, plus tables, worked examples and diagrams. Each has a full English, Russian and Uzbek text. Every unit has 10 practice questions (11 in the statistics unit), 6 quiz questions, 8 flashcards and links to free sources. The numbers and facts checked are listed at the top of each file.
 
 | Subject | New units (4 lessons each) | File |
 |---|---|---|
@@ -199,7 +268,7 @@ Psychology grew from 10 units / 25 lessons to **23 units / 66 lessons** (files `
   - psychology: procrastination; the learning-styles myth;
   - maths: al-Khwarizmi; Ulugh Beg's observatory.
 
-  Each article has a diagram, two or three check questions and links to the lessons that go deeper. Pages have a reading-progress bar, subject filters and a "mark as read" button (+5 XP). Read state is a per-device convenience kept in `localStorage`. The reading room is linked from the sidebar, and each science and psychology subject page shows its three latest articles.
+  Each article has a diagram, two or three check questions and links to the lessons that go deeper. Pages have a reading-progress bar, subject filters and a "mark as read" button (+5 XP). Read marks are saved with the rest of the progress (`S.reads`), so they sync with the account. The reading room is linked from the sidebar, and each science and psychology subject page shows its three latest articles.
 - **9 new simulations** (`js/nx-vis-sci4.js`):
   - physics: a box of gas whose pressure is measured from collisions; series and parallel bulbs;
   - chemistry: a two-metal galvanic cell;
@@ -209,7 +278,7 @@ Psychology grew from 10 units / 25 lessons to **23 units / 66 lessons** (files `
 - **27 new inline diagrams** in the units and 12 in the articles, all theme-aware.
 - **Decimal commas:** numeric answers now accept "0,3" as well as "0.3" (Russian and Uzbek habit). Thousands like "1,000" behave as before.
 - **Course paths:** the psychology course map gains "Expertise, creativity and talent" (stage 4) and "Culture, evolution and human nature" (stage 6). The maths "Beyond the SAT" section gains the two new maths units.
-- Cache: axiom-universe-v39.
+- Cache: axiom-universe-v39 (now v41, see above).
 
 ## Seventeen new units in six subjects
 51 new lessons, each with a full English and Russian text and an Uzbek summary on top. Every unit has 6 practice questions, 6 quiz questions, 8 flashcards and links to free sources. All numbers were checked in Python; the checks are listed at the top of each file.
@@ -360,15 +429,16 @@ Psychology grew again from 23 units / 66 lessons to **30 units / 88 lessons** (f
 - js/start.js — draws the page once all scripts have loaded (keep it last)
 
 When you add or rename a file in js/, also add it to index.html and to FILES in sw.js,
-and raise the CACHE number in sw.js so phones pick up the new version. (Current: axiom-universe-v37.)
+and raise the CACHE number in sw.js so phones pick up the new version. (Current: axiom-universe-v42.)
 
 ## Publish with VS Code + GitHub + Vercel
 Copy everything inside the `axiom` folder (including `vercel.json`, `404.html`, `.gitignore` and the PNG icons) into your repository folder, replacing the old files.
     git add .
     git commit -m "AXIOM update"
     git push
-(First time: git init, git branch -M main, git remote add origin https://github.com/mirka9t/axiom.git, git push -u origin main.)
+(First time: git init, git branch -M main, git remote add origin https://github.com/mirka9t/axiom-universe.git, git push -u origin main.)
 Vercel redeploys automatically after every push. Framework Preset: "Other". Build command: none. Output directory: leave empty (the root).
+Vercel installs the npm packages in `package.json` (only `api/ask.js` needs one, the Anthropic SDK); the site itself has no build step. Environment variables (all optional — without them the site runs in browser-only mode with the offline Axi): `ANTHROPIC_API_KEY` (+ `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT`, `AXI_RATE_LIMIT`) for Axi online, and the Supabase variables from SETUP-DATABASE.md for accounts, sync, payments and the admin workspace. After changing a variable, redeploy.
 
 After the first deploy: open your site once online so the service worker saves it for offline use.
 Optional — sharing previews: in index.html change `og.png` in the two `og:image` / `twitter:image` lines to the full address, e.g. `https://your-site.vercel.app/og.png` (some apps only show previews with a full URL).
@@ -422,6 +492,7 @@ A link like `https://your-site.vercel.app/?ask=explain%20slope` opens the chat w
 - `js/nx-cloud.js` — detects the server, signs in/up through it, syncs progress, moves browser accounts to the server, payment helpers, opens the admin workspace after an admin signs in.
 - `js/u-pay.js` — Pro page, card-transfer checkout with receipt upload, My payments, donations, what happens on approval.
 - `js/admin.js` — the admin workspace (#/admin): Payments (view receipt, approve/reject), Users (Pro, suspend, password reset, admin role), Setup checklist, Data & privacy.
+- `js/nx-admin2.js` — admin v2 on top of it: the Overview dashboard, Content statistics, the local Leaderboard, sorting and CSV export for payments and users.
 Without the server (or on a static host) everything keeps working in browser-only mode, exactly as before. `api/admin.js` is no longer used.
 
 ## Accounts (browser-only mode)
